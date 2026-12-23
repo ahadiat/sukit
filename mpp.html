@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surat Rasmi MPP — Pembina Surat</title>
+
+  <style>
+    /* =========================================================
+       1. Global styles
+    ========================================================= */
+    :root {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #171717;
+      background: #eef0f3;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #eef0f3;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    /* =========================================================
+       2. Application layout and editor panel
+    ========================================================= */
+    .app {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 20px;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .panel {
+      position: sticky;
+      top: 12px;
+      align-self: start;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px #0000000c;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    h2 {
+      margin: 12px 0 6px;
+      font-size: 14px;
+    }
+
+    .hint {
+      margin: 0 0 18px;
+      color: #666;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin: 13px 0 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #cfd3da;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    textarea {
+      min-height: 72px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid #a7c8ff;
+      border-color: #578ce5;
+    }
+
+    button {
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .primary,
+    .secondary {
+      width: 100%;
+    }
+
+    .primary {
+      margin-top: 16px;
+      color: #fff;
+      background: #1f2937;
+    }
+
+    .secondary {
+      margin-top: 8px;
+      color: #1f2937;
+      background: #e8edf4;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 5px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .paragraph-input {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid #e1e5eb;
+      border-radius: 8px;
+      background: #fafbfc;
+    }
+
+    .paragraph-input label {
+      margin-top: 0;
+    }
+
+    .remove-paragraph {
+      margin-top: 7px;
+      padding: 7px 10px;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .component-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .component-actions button {
+      width: 100%;
+      padding: 9px 10px;
+      color: #1f2937;
+      background: #e8edf4;
+      text-align: left;
+    }
+
+    .component-input {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid #d8dee8;
+      border-radius: 8px;
+      background: #fafbfc;
+    }
+
+    .component-input-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .component-type {
+      color: #526071;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .component-input .remove-paragraph {
+      margin-top: 7px;
+    }
+
+    .component-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .component-controls button {
+      padding: 7px 10px;
+      color: #1f2937;
+      background: #e8edf4;
+      font-size: 12px;
+    }
+
+    .component-controls .remove-paragraph {
+      margin-top: 0;
+      color: #991b1b;
+      background: #fee2e2;
+    }
+
+    .unnumbered-paragraph {
+      margin: 0 0 5mm;
+    }
+
+    .closing-message {
+      margin: 0 0 8mm;
+    }
+
+    .closing-component .motto {
+      margin-top: 18mm;
+    }
+
+    /* =========================================================
+       3. A4 document layout
+    ========================================================= */
+    .workspace {
+      min-width: 0;
+      overflow: auto;
+    }
+
+    .zoom-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      width: max-content;
+      max-width: 100%;
+      margin: 0 0 12px auto;
+      padding: 7px 9px;
+      border: 1px solid #d8dee8;
+      border-radius: 9px;
+      background: #ffffffed;
+      box-shadow: 0 2px 8px #00000010;
+    }
+
+    .zoom-toolbar button {
+      min-width: 34px;
+      padding: 6px 9px;
+      color: #1f2937;
+      background: #e8edf4;
+    }
+
+    .zoom-toolbar output {
+      min-width: 48px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 20px;
+      padding: 10mm 11.5mm 12mm;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 3px 18px #00000018;
+    }
+
+    /* First page: full-bleed layout */
+#page1 {
+  padding: 0;
+}
+
+/* Keep continuation pages unchanged */
+#page2,
+.page-continuation {
+  padding: 13mm 11.5mm 12mm;
+}
+
+    .letterhead {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 34mm;
+      border-bottom: 1px solid #8a9a96;
+    }
+
+    .logo {
+      position: absolute;
+      object-fit: contain;
+    }
+
+    .logo-left {
+      top: 1mm;
+      left: 10mm;
+      width: 31mm;
+      height: 28mm;
+    }
+
+    .logo-right {
+      top: 0;
+      right: 10mm;
+      width: 34mm;
+      height: 31mm;
+    }
+
+    .headtext {
+      max-width: 112mm;
+      padding: 0 1mm;
+      font-family: "Times New Roman", serif;
+      font-size: 10pt;
+      font-weight: bold;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .headtext .org {
+      font-size: 12pt;
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4mm;
+      height: 11mm;
+      margin-top: 0;
+      font-size: 8.5pt;
+    }
+
+    .header-meta .ref {
+      width: 70mm;
+    }
+
+    .columns {
+  display: grid;
+  grid-template-columns: 45mm minmax(0, 1fr);
+  min-height: 263mm;
+  height: 263mm;
+}
+
+.sidebar {
+  padding: 8mm 4mm 0 5mm;
+  border-right: 1px solid #222;
+  font-size: 8.2pt;
+  line-height: 1.23;
+  height: 100%;
+}
+
+    .side-group {
+      margin-bottom: 12mm;
+    }
+
+    .side-title {
+      margin-bottom: 3mm;
+    }
+
+    .side-name {
+      font-weight: 400;
+    }
+
+    .side-phone {
+      margin-top: 1mm;
+    }
+
+    .letter-body {
+      padding: 0 5mm 0 2.8mm;
+      font-size: 10.2pt;
+      line-height: 1.25;
+      text-align: justify;
+    }
+
+    .addressee {
+  font-weight: normal;
+}
+
+#throughSection {
+  font-weight: normal;
+}
+
+.addressee.is-bold,
+#throughSection [data-field="through"].is-bold {
+  font-weight: bold;
+}
+
+.through-label {
+  font-weight: normal;
+}
+
+    .salutation {
+      margin-bottom: 5mm;
+      margin-top: 5mm;
+    }
+
+    .subject {
+      margin: 0 0 8mm;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .intro {
+      margin-bottom: 7mm;
+    }
+
+    .paragraph {
+      display: grid;
+      grid-template-columns: 8mm minmax(0, 1fr);
+      gap: 1mm;
+      margin-bottom: 4mm;
+    }
+
+    .paragraph-number {
+      text-align: left;
+    }
+
+    .bank {
+      margin: 5mm 0 6mm 12mm;
+      font-weight: bold;
+      line-height: 1.25;
+    }
+
+    /* Page 2 and any pages created for additional paragraphs */
+    .page-continuation {
+      padding-top: 13mm;
+    }
+
+    .continuation {
+      margin-left: 45mm;
+      padding-left: 2.8mm;
+      font-size: 10.2pt;
+      line-height: 1.25;
+      text-align: justify;
+    }
+
+    .continuation .paragraph {
+      margin-bottom: 5mm;
+    }
+
+    .motto {
+      margin: 24mm 0 12mm -37mm;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .closing {
+      margin: 0 0 4mm -37mm;
+    }
+
+    .signature-space {
+      height: 20mm;
+      margin-left: -37mm;
+    }
+
+    .sign-name {
+      margin: 0 0 3mm -37mm;
+      font-weight: bold;
+    }
+
+    .sign-detail {
+      margin: 0 0 3mm -37mm;
+    }
+
+    .page-footer {
+      position: absolute;
+      right: 0;
+      bottom: 7mm;
+      left: 0;
+      color: #777;
+      font-size: 7pt;
+      text-align: center;
+    }
+
+    /* =========================================================
+       4. Responsive and print styles
+    ========================================================= */
+    @media (max-width: 900px) {
+      .app {
+        display: block;
+        padding: 10px;
+      }
+
+      .panel {
+        position: static;
+        max-height: none;
+        margin-bottom: 16px;
+      }
+
+      .workspace {
+        overflow: auto;
+      }
+
+      .page {
+        transform-origin: top left;
+      }
+    }
+
+   /* A4 paper settings */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .app {
+    display: block;
+    width: 210mm;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .panel,
+  .zoom-toolbar {
+    display: none !important;
+  }
+
+  .workspace {
+    display: block;
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .page {
+    position: relative;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    zoom: 1 !important;
+    transform: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Keep the first page's intended layout */
+  #page1 {
+    padding: 0;
+  }
+
+  /* Keep continuation pages' spacing */
+  .page-continuation {
+    padding: 13mm 11.5mm 12mm;
+  }
+
+  /* Extend the first-page sidebar line to the bottom */
+  #page1 .columns {
+    height: 263mm;
+    min-height: 263mm;
+  }
+
+  #page1 .sidebar {
+    height: 100%;
+  }
+
+  img {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- =======================================================
+         EDITOR PANEL
+    ======================================================== -->
+    <aside class="panel">
+      <h1>Surat Rasmi MPP</h1>
+      <p class="hint">
+        Isi ruangan di bawah. Kepala surat, logo dan senarai jawatan
+        pelajar dikekalkan. Tekan <b>Cetak / Simpan PDF</b> apabila siap.
+      </p>
+
+      <label for="ref">Rujukan Kami</label>
+      <input id="ref" value="HEPA 300/8.8.1.12 jld 3(71)">
+
+      <label for="date">Tarikh</label>
+      <input id="date" value="6 Ogos 2026">
+
+      <label for="recipient">Penerima / Addressee</label>
+ <textarea id="recipient">KEPADA SESIAPA YANG BERKENAAN</textarea>
+ <label>
+  <input type="checkbox" id="recipientBold" checked>
+  Bold Penerima
+</label>
+
+      <label for="through">Melalui (Optional)</label>
+<textarea id="through"></textarea>
+<label>
+  <input type="checkbox" id="throughBold">
+  Bold Melalui
+</label>
+     
+
+      <label for="salutation">Sapaan</label>
+      <input id="salutation" value="Tuan/puan,">
+
+      <label for="subject">Perkara / Tajuk surat</label>
+      <textarea id="subject">MEMOHON SUMBANGAN BAGI PROGRAM SAMBUTAN HARI KEBANGSAAN KALI KE-69 PERINGKAT UNIVERSITY COLLEGE BESTARI</textarea>
+
+      <label for="intro">Ayat pembuka</label>
+      <textarea id="intro">Dengan hormatnya perkara di atas dirujuk.</textarea>
+
+      <div class="section">
+        <h2>Isi kandungan surat</h2>
+        <p class="hint" style="margin-bottom: 8px">
+          Tambah atau buang perenggan mengikut keperluan.
+          Nombor akan dikemas kini secara automatik.
+        </p>
+
+        <div id="componentInputs"></div>
+        <div class="component-actions">
+          <button type="button" id="addNumberedParagraph">+ Perenggan bernombor</button>
+          <button type="button" id="addUnnumberedParagraph">+ Perenggan tanpa nombor</button>
+          <button type="button" id="addBankComponent">+ Maklumat akaun bank</button>
+          <button type="button" id="addClosingComponent">+ Penutup surat</button>
+          <button type="button" id="shuffleComponents">↔ Susun secara rawak</button>
+        </div>
+
+        <p class="hint">Maklumat akaun bank kini menjadi komponen yang boleh dialihkan atau diacak bersama perenggan.</p>
+      </div>
+
+      <div class="section">
+        <label for="motto">Cogan kata</label>
+        <input id="motto" value="“ILMU DAN KEPIMPINAN SEIRING MELANGKAH”">
+
+        <label for="closing">Penutup</label>
+        <input id="closing" value="Sekian, terima kasih.">
+
+        <label for="signatory">Nama penandatangan</label>
+        <input id="signatory" value="(MUHAMMAD ALIFF FAKRUL BIN MAT RAWI)">
+
+        <label for="signrole">Jawatan</label>
+        <input id="signrole" value="Presiden,">
+
+        <label for="signorg">Organisasi</label>
+        <input id="signorg" value="Majlis Perwakilan Pelajar Sesi 2026/2027,">
+
+        <label for="signinst">Institusi</label>
+        <input id="signinst" value="University College Bestari.">
+
+        <label for="signphone">No. telefon</label>
+        <input id="signphone" value="No tel: 010-4234377">
+
+        <label for="signemail">E-mel (pilihan)</label>
+        <input id="signemail" value="" placeholder="nama@email.com">
+      </div>
+
+      <button type="button" class="primary" id="printButton">
+        Cetak / Simpan PDF
+      </button>
+      <button type="button" class="secondary" id="resetButton">
+        Pulihkan teks asal templat
+      </button>
+    </aside>
+
+    <!-- =======================================================
+         LETTER PREVIEW
+    ======================================================== -->
+    <main class="workspace" id="workspace">
+      <div class="zoom-toolbar" aria-label="Kawalan zum pratonton surat">
+        <button type="button" id="zoomOut" aria-label="Zum keluar">−</button>
+        <output id="zoomLevel">100%</output>
+        <button type="button" id="zoomIn" aria-label="Zum masuk">+</button>
+        <button type="button" id="zoomReset">Fit / 100%</button>
+      </div>
+      <section class="page" id="page1">
+        <header class="letterhead">
+          <img
+            class="logo logo-left"
+            src="https://pbs.twimg.com/media/HVMIlUBaYAAYqlo?format=png&name=small"
+            alt="Logo Bestari"
+          >
+
+          <div class="headtext">
+            <div class="org">MAJLIS PERWAKILAN PELAJAR SESI 2026/2027</div>
+            d/a Bahagian Hal Ehwal Pelajar Dan Alumni<br>
+            University College Bestari,<br>
+            Putera Jaya, Bandar Permaisuri,<br>
+            22100 Setiu, Terengganu.<br>
+            No. Tel: 09-6097101/102 &nbsp; Email:mppucb1617@gmail.com
+          </div>
+
+          <img
+            class="logo logo-right"
+            src="https://pbs.twimg.com/media/HVMIPCTbIAAfKcy?format=png&name=small"
+            alt="Logo Bestari"
+          >
+        </header>
+
+        <div class="columns">
+          <aside class="sidebar">
+            <div class="side-group">
+              <div class="side-title">PRESIDEN:</div>
+              <div class="side-name">MUHAMMAD ALIFF<br>FAKRUL BIN MAT RAWI</div>
+              <div class="side-phone">010-4234377</div>
+            </div>
+
+            <div class="side-group">
+              <div class="side-title">TIMBALAN PRESIDEN I:</div>
+              <div class="side-name">NUR BALQIS FAT IHAH<br>BINTI ABDUL MU'IZZ</div>
+              <div class="side-phone">016-8519794</div>
+            </div>
+
+            <div class="side-group">
+              <div class="side-title">TIMBALAN PRESIDEN II:</div>
+              <div class="side-name">TAN GHAZALI PUTRA BIN<br>MOHD HALIM</div>
+              <div class="side-phone">019-4772663</div>
+            </div>
+
+            <div class="side-group">
+              <div class="side-title">SETIAUSAHA:</div>
+              <div class="side-name">SITI NUR HAJAR BINTI<br>ABD RAHIM</div>
+              <div class="side-phone">011-39210588</div>
+            </div>
+
+            <div class="side-group">
+              <div class="side-title">PENOLONG SETIAUSAHA:</div>
+              <div class="side-name">AINUN MAISARAH BINTI<br>ABDULLAH</div>
+              <div class="side-phone">011-73961696</div>
+            </div>
+
+            <div class="side-group">
+              <div class="side-title">BENDAHARI:</div>
+              <div class="side-name">WAN SITI NORSYAFIKA<br>BINTI WAN MOHD SUKRI</div>
+              <div class="side-phone">011-29285759</div>
+            </div>
+          </aside>
+
+          <article class="letter-body">
+            <div class="header-meta">
+              <div class="ref">
+                Rujukan Kami: <span data-field="ref"></span><br>
+                Tarikh&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:
+                <span data-field="date"></span>
+              </div>
+            </div>
+
+            <div class="addressee" data-field="recipient"></div>
+
+<div class="through" id="throughSection">
+  <span class="through-label">Melalui :</span>
+  <div data-field="through"></div>
+</div>
+            <div class="salutation" data-field="salutation"></div>
+            <div class="subject" data-field="subject"></div>
+            <div class="intro" data-field="intro"></div>
+            <div id="page1Paragraphs"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page page-continuation" id="page2">
+        <article class="continuation">
+          <div class="continuation-paragraphs"></div>
+          <div class="signoff"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. Template data
+    ========================================================= */
+
+    const DEFAULT_FIELDS = {
+      ref: "HEPA 300/8.8.1.12 jld 3(71)",
+      date: "6 Ogos 2026",
+      recipient: "KEPADA SESIAPA YANG BERKENAAN",
+      salutation: "Tuan/puan,",
+      through: [
+  "YBhg. Prof. Madya Dr. Mohd. Suhaimi bin Shamsuddin, Timbalan Naib Canselor (Hal Ehwal Pelajar dan Alumni),",
+  "University College Bestari."
+].join("\n"),
+      subject:
+        "MEMOHON SUMBANGAN BAGI PROGRAM SAMBUTAN HARI KEBANGSAAN KALI KE-69 PERINGKAT UNIVERSITY COLLEGE BESTARI",
+      intro: "Dengan hormatnya perkara di atas dirujuk.",
+      bank: [
+        "Nombor Akaun: 80-0670144-1",
+        "Nama Bank: CIMB BANK BERHAD",
+        "Nama Akaun: Majlis Perwakilan Pelajar (MPP)"
+      ].join("\n"),
+      closingMessage:
+        "Segala perhatian dan kerjasama daripada Yang Hormat Dato' Sri didahului ucapan terima kasih. Semoga sumbangan yang disalurkan mendapat keberkatan yang barakah daripada Allah S.W.T.",
+      motto: "“ILMU DAN KEPIMPINAN SEIRING MELANGKAH”",
+      closing: "Sekian, terima kasih.",
+      signatory: "(MUHAMMAD ALIFF FAKRUL BIN MAT RAWI)",
+      signrole: "Presiden,",
+      signorg: "Majlis Perwakilan Pelajar Sesi 2026/2027,",
+      signinst: "University College Bestari.",
+      signphone: "No tel: 010-4234377",
+      signemail: ""
+    };
+
+    const INITIAL_PARAGRAPHS = [
+      "Sukacitanya dimaklumkan bahawa, sempena hari kemerdekaan yang bakal tiba tidak lama lagi, satu program telah dirangka kepada pelajar UC Bestari iaitu Program Semarak Merdeka Peringkat University College Bestari 2026 dengan membawa tema kemerdekaan “Malaysia Madani : Kesejahteraan Dinikmati”.",
+      "Pelaksanaan program ini bertujuan untuk meningkatkan penghayatan terhadap sejarah perjuangan kemerdekaan negara, memupuk semangat cintakan tanah air serta mengeratkan hubungan antara pelajar dan kakitangan. Pelbagai aktiviti telah dirancang bagi memastikan program ini dapat dilaksanakan dengan penglibatan aktif warga UCB serta memberikan pengalaman yang bermakna kepada para pelajar.",
+      "Sehubungan dengan itu, dengan penuh hormat pihak kami ingin memohon sumbangan daripada pihak tuan/puan bagi membantu menjayakan pelaksanaan program tersebut. Sumbangan boleh diberikan dalam bentuk wang tunai, barangan, makanan, hadiah, hamper atau apa-apa bentuk sumbangan yang bersesuaian dengan keperluan program. Sumbangan wang tunai boleh disalurkan ke akaun berikut:",
+      "Sumbangan dan sokongan daripada pihak tuan/puan amat bermakna kepada pihak kami dalam memastikan program ini dapat dilaksanakan dengan lancar serta mencapai objektif yang telah ditetapkan. Pada masa yang sama, sokongan tersebut turut mencerminkan komitmen pihak tuan/puan dalam menyokong pembangunan generasi muda, pendidikan dan aktiviti kemasyarakatan.",
+      "Pihak UCB amat menghargai segala bentuk sumbangan yang diberikan dan akan memastikan penghargaan sewajarnya diberikan kepada pihak penyumbang sebagai tanda terima kasih atas keprihatinan dan sokongan yang diberikan.",
+      "Kerjasama dan pertimbangan baik daripada pihak tuan/puan terhadap permohonan ini amatlah kami hargai. Semoga sumbangan dan sokongan yang diberikan dapat memberi manfaat kepada para pelajar serta menyumbang kepada kejayaan program Semarak Kemerdekaan Peringkat University College Bestari 2026."
+    ];
+
+    const CONFIG = {
+      firstPageComponentLimit: 7,
+      continuationComponentsPerPage: 4,
+      firstParagraphNumber: 2
+    };
+
+    /* =========================================================
+       2. Application state and DOM references
+    ========================================================= */
+
+    let nextComponentId = INITIAL_PARAGRAPHS.length + 1;
+
+    const state = {
+      components: [
+        ...INITIAL_PARAGRAPHS.slice(0, 3).map((text, index) => ({
+          id: index + 1,
+          type: "numbered",
+          text
+        })),
+        {
+          id: nextComponentId++,
+          type: "bank",
+          text: DEFAULT_FIELDS.bank
+        },
+        ...INITIAL_PARAGRAPHS.slice(3).map((text, index) => ({
+          id: index + 4,
+          type: "numbered",
+          text
+        })),
+        {
+          id: nextComponentId++,
+          type: "closing",
+          text: DEFAULT_FIELDS.closingMessage
+        }
+      ]
+    };
+
+    const elements = {
+      workspace: document.getElementById("workspace"),
+      componentInputs: document.getElementById("componentInputs"),
+      page1Components: document.getElementById("page1Paragraphs"),
+      page1Bank: document.getElementById("page1Bank"),
+      page2: document.getElementById("page2"),
+      addNumberedButton: document.getElementById("addNumberedParagraph"),
+      addUnnumberedButton: document.getElementById("addUnnumberedParagraph"),
+      addBankButton: document.getElementById("addBankComponent"),
+      addClosingButton: document.getElementById("addClosingComponent"),
+      shuffleButton: document.getElementById("shuffleComponents"),
+      zoomInButton: document.getElementById("zoomIn"),
+      zoomOutButton: document.getElementById("zoomOut"),
+      zoomResetButton: document.getElementById("zoomReset"),
+      zoomLevel: document.getElementById("zoomLevel"),
+      printButton: document.getElementById("printButton"),
+      resetButton: document.getElementById("resetButton")
+    };
+
+    const fieldIds = Object.keys(DEFAULT_FIELDS).filter(
+      (fieldId) => fieldId !== "closingMessage" && fieldId !== "bank"
+    );
+
+    /* =========================================================
+       3. General helpers
+    ========================================================= */
+
+    function getFieldValue(fieldId) {
+      return document.getElementById(fieldId).value;
+    }
+
+    function setTextWithLineBreaks(element, value) {
+      element.replaceChildren();
+
+      String(value).split("\n").forEach((line, index) => {
+        if (index > 0) element.appendChild(document.createElement("br"));
+        element.appendChild(document.createTextNode(line));
+      });
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function createNumberedParagraph(component, paragraphNumber) {
+      const row = createElement("div", "paragraph");
+      const number = createElement(
+        "div",
+        "paragraph-number",
+        `${paragraphNumber}.`
+      );
+      const content = createElement("div");
+      setTextWithLineBreaks(content, component.text);
+      row.append(number, content);
+      return row;
+    }
+
+    function createUnnumberedParagraph(component) {
+      const paragraph = createElement("div", "unnumbered-paragraph");
+      setTextWithLineBreaks(paragraph, component.text);
+      return paragraph;
+    }
+
+    function createBankComponent(component) {
+      const bank = createElement("div", "bank");
+      setTextWithLineBreaks(bank, component.text);
+      return bank;
+    }
+
+    function createClosingComponent(component) {
+      const wrapper = createElement("div", "closing-component");
+
+      const message = createElement("div", "closing-message");
+      setTextWithLineBreaks(message, component.text);
+
+      const motto = createElement("div", "motto");
+      motto.dataset.field = "motto";
+
+      const closing = createElement("div", "closing");
+      closing.dataset.field = "closing";
+
+      const regards = createElement("div", "closing", "Yang benar,");
+
+      const signatureSpace = createElement("div", "signature-space");
+
+      const signatory = createElement("div", "sign-name");
+      signatory.dataset.field = "signatory";
+
+      const details = ["signrole", "signorg", "signinst", "signphone", "signemail"].map(
+        (fieldId) => {
+          const detail = createElement("div", "sign-detail");
+          detail.dataset.field = fieldId;
+          return detail;
+        }
+      );
+
+      wrapper.append(
+        message,
+        motto,
+        closing,
+        regards,
+        signatureSpace,
+        signatory,
+        ...details
+      );
+
+      return wrapper;
+    }
+
+    function componentLabel(type, index) {
+      if (type === "numbered") {
+        const number = state.components
+          .slice(0, index + 1)
+          .filter((item) => item.type === "numbered").length
+          + CONFIG.firstParagraphNumber - 1;
+        return `Perenggan bernombor ${number}`;
+      }
+
+      if (type === "unnumbered") return "Perenggan tanpa nombor";
+      if (type === "bank") return "Maklumat akaun bank";
+      return "Penutup surat";
+    }
+
+    /* =========================================================
+       4. Editor: add, edit and delete components
+    ========================================================= */
+
+    function renderComponentInputs() {
+      elements.componentInputs.replaceChildren();
+
+      state.components.forEach((component, index) => {
+        const group = createElement("div", "component-input");
+        const heading = createElement("div", "component-input-heading");
+        const title = createElement("span", "", componentLabel(component.type, index));
+        const type = createElement(
+          "span",
+          "component-type",
+          component.type === "numbered"
+            ? "Bernombor"
+            : component.type === "unnumbered"
+              ? "Tanpa nombor"
+              : component.type === "bank"
+                ? "Maklumat bank"
+                : "Penutup"
+        );
+        heading.append(title, type);
+
+        const textarea = document.createElement("textarea");
+        textarea.value = component.text;
+        textarea.placeholder = component.type === "closing"
+          ? "Tulis ucapan penghargaan..."
+          : component.type === "bank"
+            ? "Masukkan nombor akaun, nama bank dan nama akaun..."
+            : "Tulis kandungan perenggan...";
+        textarea.setAttribute("aria-label", componentLabel(component.type, index));
+
+        textarea.addEventListener("input", () => {
+          component.text = textarea.value;
+          renderLetter();
+        });
+
+        const controls = createElement("div", "component-controls");
+
+        const upButton = createElement("button", "", "↑ Naik");
+        upButton.type = "button";
+        upButton.disabled = index === 0;
+        upButton.addEventListener("click", () => moveComponent(component.id, -1));
+
+        const downButton = createElement("button", "", "↓ Turun");
+        downButton.type = "button";
+        downButton.disabled = index === state.components.length - 1;
+        downButton.addEventListener("click", () => moveComponent(component.id, 1));
+
+        const removeButton = createElement(
+          "button",
+          "remove-paragraph",
+          "Buang komponen"
+        );
+        removeButton.type = "button";
+        removeButton.addEventListener("click", () => {
+          state.components = state.components.filter(
+            (item) => item.id !== component.id
+          );
+          renderComponentInputs();
+          renderLetter();
+        });
+
+        controls.append(upButton, downButton, removeButton);
+        group.append(heading, textarea, controls);
+        elements.componentInputs.appendChild(group);
+      });
+    }
+
+    // Reorder components while keeping the closing component at the end.
+    function moveComponent(componentId, direction) {
+      const currentIndex = state.components.findIndex(
+        (item) => item.id === componentId
+      );
+      if (currentIndex === -1) return;
+
+      const targetIndex = currentIndex + direction;
+      if (targetIndex < 0 || targetIndex >= state.components.length) return;
+
+      // The closing component must remain last.
+      const current = state.components[currentIndex];
+      const target = state.components[targetIndex];
+      if (current.type === "closing" || target.type === "closing") return;
+
+      [state.components[currentIndex], state.components[targetIndex]] =
+        [state.components[targetIndex], state.components[currentIndex]];
+
+      renderComponentInputs();
+      renderLetter();
+    }
+
+    function shuffleComponents() {
+      const closingComponents = state.components.filter(
+        (item) => item.type === "closing"
+      );
+      const movableComponents = state.components.filter(
+        (item) => item.type !== "closing"
+      );
+
+      // Fisher-Yates shuffle: randomize numbered and unnumbered paragraphs.
+      for (let index = movableComponents.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [movableComponents[index], movableComponents[randomIndex]] =
+          [movableComponents[randomIndex], movableComponents[index]];
+      }
+
+      state.components = [...movableComponents, ...closingComponents];
+      renderComponentInputs();
+      renderLetter();
+    }
+
+    function addComponent(type) {
+      const defaultText = type === "closing"
+        ? DEFAULT_FIELDS.closingMessage
+        : type === "bank"
+          ? DEFAULT_FIELDS.bank
+          : "";
+
+      const newComponent = {
+        id: nextComponentId++,
+        type,
+        text: defaultText
+      };
+
+      if (type === "closing") {
+        state.components.push(newComponent);
+      } else {
+        const closingIndex = state.components.findIndex(
+          (component) => component.type === "closing"
+        );
+        if (closingIndex === -1) state.components.push(newComponent);
+        else state.components.splice(closingIndex, 0, newComponent);
+      }
+
+      renderComponentInputs();
+      renderLetter();
+    }
+
+    /* =========================================================
+       5. Letter rendering and automatic pagination
+    ========================================================= */
+
+    function renderFieldValues() {
+      fieldIds.forEach((fieldId) => {
+        const value = getFieldValue(fieldId);
+
+        document
+          .querySelectorAll(`[data-field="${fieldId}"]`)
+          .forEach((target) => {
+          setTextWithLineBreaks(target, value);
+          if (fieldId === "signemail") {
+            target.style.display = value.trim() ? "block" : "none";
+          }
+        });
+      });
+
+      const throughSection = document.getElementById("throughSection");
+
+if (throughSection) {
+  throughSection.style.display = getFieldValue("through").trim()
+    ? "block"
+    : "none";
+}
+    }
+
+    function renderComponent(component, paragraphNumber) {
+      if (component.type === "numbered") {
+        return createNumberedParagraph(component, paragraphNumber);
+      }
+
+      if (component.type === "unnumbered") {
+        return createUnnumberedParagraph(component);
+      }
+
+      if (component.type === "bank") {
+        return createBankComponent(component);
+      }
+
+      return createClosingComponent(component);
+    }
+
+    function renderFirstPageComponents() {
+      elements.page1Components.replaceChildren();
+
+      const firstPageComponents = state.components.slice(
+        0,
+        CONFIG.firstPageComponentLimit
+      );
+
+      let paragraphNumber = CONFIG.firstParagraphNumber;
+
+      firstPageComponents.forEach((component) => {
+        if (component.type === "numbered") {
+          elements.page1Components.appendChild(
+            renderComponent(component, paragraphNumber++)
+          );
+        } else {
+          elements.page1Components.appendChild(renderComponent(component));
+        }
+      });
+    }
+
+    function createContinuationPage() {
+      const page = createElement(
+        "section",
+        "page page-continuation generated-continuation"
+      );
+      const article = createElement("article", "continuation");
+      const componentContainer = createElement(
+        "div",
+        "continuation-paragraphs"
+      );
+
+      article.appendChild(componentContainer);
+      page.appendChild(article);
+
+      return { page, article, componentContainer };
+    }
+
+    function renderContinuationPages() {
+      document
+        .querySelectorAll(".generated-continuation")
+        .forEach((page) => page.remove());
+
+      const firstArticle = elements.page2.querySelector(".continuation");
+      const firstContainer = firstArticle.querySelector(
+        ".continuation-paragraphs"
+      );
+
+      firstContainer.replaceChildren();
+
+      const continuationComponents = state.components.slice(
+        CONFIG.firstPageComponentLimit
+      );
+
+      const pageGroups = [];
+      for (
+        let index = 0;
+        index < continuationComponents.length;
+        index += CONFIG.continuationComponentsPerPage
+      ) {
+        pageGroups.push(
+          continuationComponents.slice(
+            index,
+            index + CONFIG.continuationComponentsPerPage
+          )
+        );
+      }
+
+      // Page 2 is retained even if all components fit on page 1.
+      const firstGroup = pageGroups.shift() || [];
+      let paragraphNumber = CONFIG.firstParagraphNumber
+        + state.components
+            .slice(0, CONFIG.firstPageComponentLimit)
+            .filter((item) => item.type === "numbered").length;
+
+      firstGroup.forEach((component) => {
+        firstContainer.appendChild(
+          renderComponent(component, paragraphNumber)
+        );
+        if (component.type === "numbered") paragraphNumber += 1;
+      });
+
+      let lastArticle = firstArticle;
+
+      pageGroups.forEach((group) => {
+        const newPage = createContinuationPage();
+        group.forEach((component) => {
+          newPage.componentContainer.appendChild(
+            renderComponent(component, paragraphNumber)
+          );
+          if (component.type === "numbered") paragraphNumber += 1;
+        });
+
+        elements.workspace.appendChild(newPage.page);
+        lastArticle = newPage.article;
+      });
+
+      // The letter's sign-off is part of each closing component.
+      // No separate sign-off is appended automatically.
+      renderFieldValues();
+    }
+
+   function renderLetter() {
+  renderFirstPageComponents();
+  renderContinuationPages();
+  renderFieldValues();
+  renderTextStyles();
+}
+
+    /* =========================================================
+       6. Reset and event listeners
+    ========================================================= */
+
+    function resetTemplate() {
+      fieldIds.forEach((fieldId) => {
+        document.getElementById(fieldId).value = DEFAULT_FIELDS[fieldId];
+      });
+
+      nextComponentId = INITIAL_PARAGRAPHS.length + 1;
+      state.components = [
+        ...INITIAL_PARAGRAPHS.slice(0, 3).map((text, index) => ({
+          id: index + 1,
+          type: "numbered",
+          text
+        })),
+        {
+          id: nextComponentId++,
+          type: "bank",
+          text: DEFAULT_FIELDS.bank
+        },
+        ...INITIAL_PARAGRAPHS.slice(3).map((text, index) => ({
+          id: index + 4,
+          type: "numbered",
+          text
+        })),
+        {
+          id: nextComponentId++,
+          type: "closing",
+          text: DEFAULT_FIELDS.closingMessage
+        }
+      ];
+
+      renderComponentInputs();
+      renderLetter();
+    }
+
+    /* =========================================================
+       Zoom preview (trackpad pinch / Ctrl+wheel and buttons)
+    ========================================================= */
+
+    let previewZoom = 1;
+
+    function setPreviewZoom(nextZoom) {
+      previewZoom = Math.min(2, Math.max(0.4, nextZoom));
+      document.querySelectorAll("#workspace .page").forEach((page) => {
+        page.style.zoom = String(previewZoom);
+      });
+      elements.zoomLevel.textContent = `${Math.round(previewZoom * 100)}%`;
+    }
+
+    function attachZoomControls() {
+      elements.zoomInButton.addEventListener("click", () => {
+        setPreviewZoom(previewZoom + 0.1);
+      });
+      elements.zoomOutButton.addEventListener("click", () => {
+        setPreviewZoom(previewZoom - 0.1);
+      });
+      elements.zoomResetButton.addEventListener("click", () => {
+        setPreviewZoom(1);
+      });
+
+      // Trackpad pinch gestures are commonly reported as Ctrl+wheel.
+      elements.workspace.addEventListener("wheel", (event) => {
+        if (!event.ctrlKey) return;
+        event.preventDefault();
+        setPreviewZoom(previewZoom + (event.deltaY < 0 ? 0.05 : -0.05));
+      }, { passive: false });
+    }
+
+
+
+   function renderTextStyles() {
+  const recipient = document.querySelector(".addressee");
+  const through = document.querySelector(
+    '#throughSection [data-field="through"]'
+  );
+
+  recipient?.classList.toggle(
+    "is-bold",
+    document.getElementById("recipientBold").checked
+  );
+
+  through?.classList.toggle(
+    "is-bold",
+    document.getElementById("throughBold").checked
+  );
+}
+
+
+    function attachEventListeners() {
+      fieldIds.forEach((fieldId) => {
+        document
+          .getElementById(fieldId)
+          .addEventListener("input", renderLetter);
+      });
+
+      document
+  .getElementById("recipientBold")
+  .addEventListener("change", renderTextStyles);
+
+document
+  .getElementById("throughBold")
+  .addEventListener("change", renderTextStyles);
+
+      elements.addNumberedButton.addEventListener(
+        "click",
+        () => addComponent("numbered")
+      );
+      elements.addUnnumberedButton.addEventListener(
+        "click",
+        () => addComponent("unnumbered")
+      );
+      elements.addBankButton.addEventListener(
+        "click",
+        () => addComponent("bank")
+      );
+      elements.addClosingButton.addEventListener(
+        "click",
+        () => addComponent("closing")
+      );
+      elements.shuffleButton.addEventListener("click", shuffleComponents);
+      elements.printButton.addEventListener("click", () => window.print());
+      elements.resetButton.addEventListener("click", resetTemplate);
+    }
+
+    function init() {
+      attachEventListeners();
+      attachZoomControls();
+      renderComponentInputs();
+      renderLetter();
+    }
+
+    init();
+  </script>
+</body>
+</html>
