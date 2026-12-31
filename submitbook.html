@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="https://www.ucbestari.edu.my/wp-content/uploads/2021/02/ucb.png" type="image/x-icon">
+<title>Book Submission</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px 16px;
+  background: #f3f4f6;
+  font-family: Arial, sans-serif;
+  color: #1f2937;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 5px 22px #0000000d;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 18px 0 7px;
+  font-weight: bold;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font: inherit;
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+#status {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  display: none;
+}
+
+#status.info {
+  display: block;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+#status.error {
+  display: block;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+#status.success {
+  display: block;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.hint {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.divider {
+  text-align: center;
+  margin: 15px;
+  color: #9ca3af;
+}
+</style>
+</head>
+
+<body>
+
+<main id="main-content">
+
+<h1>Book Submission</h1>
+<p>Submit your book details below.</p>
+
+<form id="bookForm">
+
+<label>Author</label>
+<input type="text" id="author" required>
+
+<label>No. Matrik</label>
+<input type="text" id="matrik" required>
+
+<label>Title</label>
+<input type="text" id="title" required>
+
+<label>Description</label>
+<textarea id="description" required></textarea>
+
+<label>Category</label>
+<input type="text" id="category" required>
+
+<label>Book File / Image</label>
+<input
+  type="file"
+  id="file"
+  accept="image/*,.pdf,.epub,.doc,.docx"
+>
+
+<p class="hint">Maximum file size: 5 MB.</p>
+
+<div class="divider">OR</div>
+
+<label>Book Link</label>
+<input
+  type="url"
+  id="bookLink"
+  placeholder="https://..."
+>
+
+<p class="hint">Upload a file OR provide a link.</p>
+
+<button type="submit" id="submitButton">
+  Submit Book
+</button>
+
+<div id="status"></div>
+
+</form>
+</main>
+
+
+<script>
+
+const WEBAPP = "https://script.google.com/macros/s/AKfycbzgWq7Pn-ntQN8Ik2C6zEjpuxhWNsyNr6rzzd6UQD6j8puQ-wnrQdUvca1Aks9ALYkAOg/exec";
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+const button = document.getElementById("submitButton");
+
+// STATUS MESSAGE
+function setStatus(message, type) {
+    const status = document.getElementById("status");
+
+    status.textContent = message;
+    status.className = type;
+}
+
+// SUCCESS PAGE
+function showSuccessPage() {
+
+    document.getElementById("main-content").innerHTML = `
+        <div id="form-wrapper">
+
+            <h1>Submission Successful!</h1>
+
+            <p>
+                Thank you! Your book submission has been
+                successfully saved to our system.
+            </p>
+
+            <p>
+                We appreciate your contribution.
+            </p>
+
+            <button onclick="location.reload()">
+                Submit Another Book
+            </button>
+
+        </div>
+    `;
+
+}
+
+// RESET BUTTON
+function resetButton() {
+    button.disabled = false;
+    button.textContent = "Submit Book";
+}
+
+// SEND DATA TO GOOGLE APPS SCRIPT
+function sendPayload(payload) {
+
+    fetch(WEBAPP, {
+        method: "POST",
+        body: JSON.stringify(payload)
+    })
+
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Server connection failed.");
+        }
+
+        return response.json();
+    })
+
+    .then(data => {
+
+        if (data.success) {
+
+            showSuccessPage();
+
+        } else {
+
+            setStatus(
+                "❌ " + (data.error || "Unknown error"),
+                "error"
+            );
+
+            resetButton();
+
+        }
+
+    })
+
+    .catch(error => {
+
+        console.error("Submission error:", error);
+
+        setStatus(
+            "❌ Submission failed. " + error.message,
+            "error"
+        );
+
+        resetButton();
+
+    });
+
+}
+
+// MAIN SUBMISSION FUNCTION
+function submitData() {
+
+    const author = document.getElementById("author").value.trim();
+
+    const matrik = document.getElementById("matrik").value.trim();
+
+    const title = document.getElementById("title").value.trim();
+
+    const description = document.getElementById("description").value.trim();
+
+    const category = document.getElementById("category").value.trim();
+
+    const file = document.getElementById("file").files[0];
+
+    const bookLink = document.getElementById("bookLink").value.trim();
+
+
+    // VALIDATION
+    if (!author || !matrik || !title || !description || !category) {
+
+        alert("Please complete all fields.");
+        return;
+
+    }
+
+    if (!file && !bookLink) {
+
+        alert("Please upload a file or provide a link.");
+        return;
+
+    }
+
+    if (file && bookLink) {
+
+        alert("Please provide either a file OR a link.");
+        return;
+
+    }
+
+    if (file && file.size > MAX_FILE_SIZE) {
+
+        alert("File must not exceed 5 MB.");
+        return;
+
+    }
+
+    if (!WEBAPP.startsWith("https://script.google.com/")) {
+
+        setStatus("Please configure your Web App URL.", "error");
+        return;
+
+    }
+
+
+    // DISABLE BUTTON
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    setStatus("⏳ Submitting your book...", "info");
+
+
+    // COMMON DATA
+    const payload = {
+
+        nama: author,
+        matrik: matrik,
+        title: title,
+        description: description,
+        category: category,
+
+        fileData: "",
+        fileName: "",
+        mimeType: "",
+
+        bookLink: ""
+
+    };
+
+
+    // FILE SUBMISSION
+    if (file) {
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+
+            const base64 = e.target.result.split(",")[1];
+
+            payload.fileData = base64;
+            payload.fileName = file.name;
+            payload.mimeType = file.type || "application/octet-stream";
+
+            sendPayload(payload);
+
+        };
+
+        reader.onerror = function() {
+
+            setStatus("❌ Cannot read file.", "error");
+
+            resetButton();
+
+        };
+
+        reader.readAsDataURL(file);
+
+    }
+
+
+    // LINK SUBMISSION
+    else {
+
+        payload.bookLink = bookLink;
+
+        sendPayload(payload);
+
+    }
+
+}
+
+
+// FORM SUBMIT EVENT
+document.getElementById("bookForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    submitData();
+
+});
+
+</script>
+</body>
+</html>
+
+
+</body>
+</html>
